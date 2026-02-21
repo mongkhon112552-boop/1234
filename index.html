@@ -1,0 +1,230 @@
+ <!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Message</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Kanit", sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00c6ff);
+        overflow: hidden;
+    }
+
+    .card {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        text-align: center;
+        width: 350px;
+        position: relative;
+    }
+
+    h2 {
+        color: #2196f3;
+        margin-bottom: 20px;
+    }
+
+    input {
+        padding: 10px;
+        width: 80%;
+        border: 2px solid #4facfe;
+        border-radius: 12px;
+        outline: none;
+        font-size: 16px;
+        text-align: center;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 12px;
+        background: #4facfe;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #2196f3;
+    }
+
+    .message {
+        margin-top: 20px;
+        font-size: 18px;
+        color: #333;
+        display: none;
+    }
+
+    .error {
+        color: red;
+        margin-top: 10px;
+        display: none;
+    }
+
+    .character {
+        margin: 20px auto;
+        width: 120px;
+        height: 120px;
+        background: #4facfe;
+        border-radius: 50%;
+        position: relative;
+        animation: bounce 2s infinite;
+    }
+
+    .eye {
+        width: 15px;
+        height: 15px;
+        background: white;
+        border-radius: 50%;
+        position: absolute;
+        top: 40px;
+    }
+
+    .eye.left { left: 35px; }
+    .eye.right { right: 35px; }
+
+    .mouth {
+        width: 40px;
+        height: 20px;
+        border-bottom: 4px solid white;
+        border-radius: 0 0 40px 40px;
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        transition: 0.3s;
+    }
+
+    .thought {
+        position: absolute;
+        top: -60px;
+        right: -30px;
+        background: white;
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        color: #2196f3;
+    }
+
+    .heart {
+        position: fixed;
+        color: #ff4da6;
+        font-size: 24px;
+        animation: floatUp 2s linear forwards;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(-200px); opacity: 0; }
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <div class="character">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="mouth" id="mouth"></div>
+        <div class="thought" id="thought">🤔 กำลังคิด...</div>
+    </div>
+
+    <h2>🔒 ใส่รหัสก่อนนะ</h2>
+    <input type="password" id="password" placeholder="กรอกรหัส...">
+    <br>
+    <button onclick="checkPassword()">ยืนยัน</button>
+
+    <div class="message" id="message">
+        💙 ทำไรอยู่~ กินข้าวยัง 💙
+    </div>
+
+    <div class="error" id="error">
+        ❌ รหัสไม่ถูกต้อง
+    </div>
+</div>
+
+<script>
+let voices = [];
+
+function loadVoices() {
+    voices = speechSynthesis.getVoices();
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "th-TH";
+    speech.rate = 0.7;   // ช้าลง
+    speech.pitch = 1.3;  // เสียงหวานขึ้น
+
+    // เลือกเสียงผู้หญิง (ถ้ามี)
+    let femaleVoice = voices.find(v => 
+        v.lang.includes("th") && 
+        (v.name.toLowerCase().includes("female") || 
+         v.name.toLowerCase().includes("woman") ||
+         v.name.toLowerCase().includes("girl"))
+    );
+
+    if (femaleVoice) {
+        speech.voice = femaleVoice;
+    }
+
+    speechSynthesis.speak(speech);
+}
+
+function checkPassword() {
+    var password = document.getElementById("password").value;
+    var message = document.getElementById("message");
+    var error = document.getElementById("error");
+    var mouth = document.getElementById("mouth");
+    var thought = document.getElementById("thought");
+
+    if(password === "121212") {
+        message.style.display = "block";
+        error.style.display = "none";
+        mouth.style.height = "30px";
+        mouth.style.borderBottom = "6px solid white";
+        thought.innerHTML = "😍 เย้ ถูกแล้ว!";
+        speak("เก่งมากครับ");
+        createHearts();
+    } else {
+        message.style.display = "none";
+        error.style.display = "block";
+        mouth.style.borderBottom = "4px solid white";
+        mouth.style.height = "5px";
+        thought.innerHTML = "😵 คุณไม่รู้ได้ไงเนี่ยย...";
+    }
+}
+
+function createHearts() {
+    for(let i=0; i<8; i++){
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = window.innerHeight - 50 + "px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 2000);
+    }
+}
+</script>
+
+</body>
+</html>
